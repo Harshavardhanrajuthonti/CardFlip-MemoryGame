@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Card Game</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .game-info {
+      margin-bottom: 15px;
+      font-size: 16px;
+      color: #444;
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 100px);
+      grid-gap: 15px;
+    }
+
+    .card {
+      width: 100px;
+      height: 100px;
+      background: #007bff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      cursor: pointer;
+      color: #fff;
+      transform: scale(1);
+      transition: transform 0.3s;
+    }
+
+    .card.flip {
+      background: #fff;
+      color: #333;
+      transform: rotateY(180deg);
+      cursor: default;
+    }
+
+    .card.matched {
+      background: #28a745;
+      color: #fff;
+      cursor: default;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 16px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #007bff;
+      color: #fff;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🃏 Memory Card Game</h1>
+  <div class="game-info">
+    Moves: <span id="moves">0</span> | Matches: <span id="matches">0</span>/8
+  </div>
+  <div class="game-board" id="gameBoard"></div>
+  <button id="restartBtn">Restart Game</button>
+
+  <script>
+    const gameBoard = document.getElementById("gameBoard");
+    const movesEl = document.getElementById("moves");
+    const matchesEl = document.getElementById("matches");
+    const restartBtn = document.getElementById("restartBtn");
+
+    let cards = ["🍎","🍌","🍇","🍉","🍓","🍒","🍍","🥝"];
+    let cardSet = [...cards, ...cards]; // duplicate for pairs
+    let flippedCards = [];
+    let moves = 0;
+    let matches = 0;
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function initGame() {
+      gameBoard.innerHTML = "";
+      cardSet = shuffle(cardSet);
+      moves = 0;
+      matches = 0;
+      movesEl.textContent = moves;
+      matchesEl.textContent = matches;
+
+      cardSet.forEach((emoji) => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+        card.dataset.emoji = emoji;
+        card.textContent = "❓";
+        card.addEventListener("click", flipCard);
+        gameBoard.appendChild(card);
+      });
+    }
+
+    function flipCard() {
+      if (flippedCards.length === 2 || this.classList.contains("flip") || this.classList.contains("matched")) {
+        return;
+      }
+
+      this.classList.add("flip");
+      this.textContent = this.dataset.emoji;
+      flippedCards.push(this);
+
+      if (flippedCards.length === 2) {
+        moves++;
+        movesEl.textContent = moves;
+        checkMatch();
+      }
+    }
+
+    function checkMatch() {
+      const [card1, card2] = flippedCards;
+      if (card1.dataset.emoji === card2.dataset.emoji) {
+        card1.classList.add("matched");
+        card2.classList.add("matched");
+        matches++;
+        matchesEl.textContent = matches;
+        flippedCards = [];
+
+        if (matches === cards.length) {
+          setTimeout(() => {
+            alert(`🎉 You won in ${moves} moves!`);
+          }, 300);
+        }
+      } else {
+        setTimeout(() => {
+          card1.classList.remove("flip");
+          card2.classList.remove("flip");
+          card1.textContent = "❓";
+          card2.textContent = "❓";
+          flippedCards = [];
+        }, 800);
+      }
+    }
+
+    restartBtn.addEventListener("click", initGame);
+
+    initGame();
+  </script>
+</body>
+</html>
